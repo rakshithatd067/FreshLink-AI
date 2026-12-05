@@ -1,0 +1,224 @@
+FreshLink AI --- Software Project Specification
+Project type: Full-stack web application
+Purpose: Connect customers with farmers and local fresh-product sellers through an online marketplace, with practical AI assistance.
+Development environment: Visual Studio Code with OpenAI Codex
+Recommended build approach: Build and test one phase at a time. Do not generate the entire application in one step.
+1. Project overview
+FreshLink AI is a web marketplace for fruits, vegetables and other fresh products. Farmers and sellers can list products, manage prices and stock, and process orders. Customers can browse products, add items to a cart, place orders and track order status.
+The platform also includes: - An AI chatbot for product, shopping and nutrition questions. - Voice-based product search and questions, with Kannada, English and Hindi support where browser and speech services permit. - Nutrition information for fruits and vegetables, including vitamins, minerals and fibre. - Seller-side demand estimates and discount suggestions to help reduce unsold stock.
+Important product boundary: FreshLink AI is a marketplace and information assistant. It must not claim that a food cures, prevents or treats a disease. Nutrition values must be sourced from a reliable, documented nutrition dataset/API and display serving size and source. AI-generated nutrition values must not be presented as verified facts.
+2. Problem statement
+Customers may find it difficult to discover fresh products, compare prices and understand basic nutritional information in one convenient place. Farmers and small sellers may have difficulty reaching customers, keeping stock information updated and deciding how to manage products that may remain unsold.
+FreshLink AI addresses these needs through a shared marketplace with seller tools, order management and clearly labelled AI-assisted information.
+3. User roles
+Customer
+Register, sign in and manage a basic profile.
+Browse and search available products.
+Filter by category and price.
+View product details, seller, price, stock and nutrition information.
+Add products to cart and place an order.
+View order history and order status.
+Ask the AI assistant questions or use voice search.
+Farmer / seller
+Register and sign in as a seller.
+Create, edit and deactivate product listings.
+Set price, available quantity, category and expected freshness/expiry information.
+View incoming orders and update order status.
+View low-stock and near-expiry alerts.
+View demand estimates and suggested discounts, with the ability to accept or ignore suggestions.
+Administrator
+View users, sellers, products and orders.
+Approve or suspend seller accounts if approval is enabled.
+Remove inappropriate or misleading listings.
+View basic marketplace activity.
+Use role-based access control. A user must not be able to access another user's private orders or seller dashboard.
+4. Functional requirements
+FR-01: Authentication and authorization
+Provide registration, login and logout.
+Store passwords securely using a modern password-hashing library; never store plain-text passwords.
+Protect customer, seller and admin routes.
+Validate all incoming data on the server.
+FR-02: Product marketplace
+Each product should support: - Product name and description. - Category: fruits, vegetables or other fresh products. - Product image. - Price and unit (for example, per kg, per item or per bunch). - Available quantity. - Seller reference. - Availability status. - Optional harvest date and best-before/expected selling date.
+Customers can search, browse, sort and filter products. Show unavailable items clearly and prevent ordering more than available stock.
+FR-03: Seller dashboard
+Create, edit and deactivate listings.
+Update price and stock.
+View orders containing the seller's products.
+View low-stock and near-expiry alerts.
+Display simple sales summaries.
+FR-04: Cart and order management
+Add, remove and update cart quantities.
+Validate price and stock again on the server during checkout.
+Create an order with customer, items, quantities, prices and timestamps.
+Support order statuses: Pending, Confirmed, Packed, Out for Delivery, Delivered and Cancelled.
+Allow sellers to update only the orders assigned to them.
+For the first version, use a clearly labelled demo checkout or cash-on-delivery workflow. Do not collect or store card details.
+FR-05: AI demand prediction
+Create a seller-facing estimate of likely product demand.
+MVP approach: - Start with a transparent baseline using available historical order quantities, recent sales and day-of-week patterns. - If there is insufficient history, show "Not enough data yet" rather than inventing a prediction. - Show the forecast period, the data used and a confidence/quality note. - Label estimates as suggestions, not guarantees. - Do not use customer sensitive data.
+FR-06: Smart discount suggestions
+Identify listings with a seller-entered best-before/expected selling date approaching, or stock that has remained unsold for a configurable period.
+Suggest a possible discount range based on seller-defined rules and available sales data.
+Explain why the suggestion appeared.
+Never change a product's price automatically. Seller must approve every price change.
+Do not imply that a discount makes unsafe or spoiled food safe to sell. Sellers remain responsible for product quality and food safety.
+FR-07: AI chatbot
+The chatbot can: - Answer questions about how to use the marketplace. - Search the marketplace catalog for products and prices. - Explain product categories and availability using live application data. - Answer general food and nutrition questions using the approved nutrition source. - Suggest products based on a customer's stated preferences, without making medical claims.
+Chatbot rules: - Clearly distinguish catalog facts from general AI-generated explanations. - Do not invent stock, prices, seller details or nutrition values. - When application data is unavailable, say so. - Do not diagnose conditions, prescribe diets or recommend food as a treatment. - Keep API keys on the backend in environment variables. Never expose keys in frontend code. - Include loading, error and unavailable states.
+FR-08: Voice assistant
+Provide a microphone control for voice input where browser permissions and speech recognition are supported.
+Support Kannada, English and Hindi where the selected speech service supports them.
+Convert speech to text, show the recognized text, and let the user confirm or edit it before searching or sending.
+Provide spoken responses using browser text-to-speech where available.
+Provide a normal text input fallback when voice is unsupported or permission is denied.
+Explain that microphone access is optional.
+FR-09: Nutrition information
+For each supported fruit or vegetable, show: - Vitamins (for example, vitamin C, vitamin A or folate where present in the source). - Relevant minerals. - Fibre and energy, if available. - Serving basis, such as per 100 g of edible portion. - Dataset/API source and last-updated information where available.
+Requirements: - Use a reliable nutrition database/API or a curated dataset with documented provenance. - Do not fabricate missing values. Display "Information unavailable" for missing fields. - Distinguish raw and cooked foods when the source does. - Add a note that values vary by variety, ripeness, storage and preparation. - Do not make disease-treatment claims.
+5. Non-functional requirements
+Responsive design for mobile, tablet and desktop.
+Simple, accessible interface with readable text and clear navigation.
+Loading, empty, success and error states on all major screens.
+Server-side validation and safe error messages.
+Secure authentication and role checks.
+Use pagination for product and order lists.
+Keep secrets in .env; commit only .env.example.
+Provide seed/demo data for local development.
+Include setup instructions in README.md.
+Do not claim a feature works unless it has been implemented and tested.
+6. Suggested technology stack
+Use this stack unless the existing repository already uses a suitable alternative: - Frontend: React + Vite. - Styling: CSS modules or a simple consistent CSS approach; avoid unnecessary UI libraries. - Backend: Node.js + Express. - Database: MongoDB with Mongoose. - AI: Gemini API or another configured LLM provider, called only from the backend. - Voice: browser speech recognition and speech synthesis where supported; use a provider only if required. - Nutrition: documented nutrition API or a small curated local dataset for the MVP. - Testing: Vitest/React Testing Library for frontend and Jest or Vitest + Supertest for backend.
+Do not add paid services or API dependencies without documenting setup, cost/limits and a fallback.
+7. Suggested data models
+User
+name
+email (unique)
+passwordHash
+role: customer | seller | admin
+preferredLanguage
+createdAt
+Product
+sellerId
+name
+description
+category
+imageUrl
+price
+unit
+stockQuantity
+isActive
+harvestDate (optional)
+bestBeforeDate (optional)
+createdAt
+updatedAt
+Order
+customerId
+items: productId, sellerId, productNameSnapshot, unitPriceSnapshot, quantity, lineTotal
+totalAmount
+deliveryAddress
+status
+createdAt
+updatedAt
+NutritionRecord
+productName
+servingBasis
+nutrients (name, amount, unit)
+sourceName
+sourceUrl
+updatedAt
+DemandEstimate
+productId
+forecastPeriod
+estimatedQuantity
+method
+dataPointsUsed
+qualityNote
+generatedAt
+DiscountSuggestion
+productId
+reason
+suggestedDiscountPercent
+sellerApproved
+createdAt
+Never trust prices or totals sent by the browser. Recalculate order totals on the server from current product data.
+8. Main pages
+Public / customer
+Home page with search, categories and featured products.
+Product listing page with filters and sorting.
+Product detail page with seller, price, stock and nutrition.
+Cart page.
+Checkout page.
+Customer orders page.
+AI assistant page or chat panel.
+Login and registration pages.
+Seller
+Seller dashboard overview.
+Manage products page.
+Add/edit product page.
+Seller orders page.
+Demand insights page.
+Discount suggestions page.
+Admin
+Admin overview.
+Manage users and sellers.
+Manage products and orders.
+9. API outline
+Use REST endpoints with authentication and role authorization.
+POST /api/auth/register
+POST /api/auth/login
+GET /api/products
+GET /api/products/:id
+POST /api/products (seller)
+PATCH /api/products/:id (owner seller/admin)
+DELETE /api/products/:id (owner seller/admin; preferably soft-delete)
+POST /api/orders
+GET /api/orders/my
+GET /api/seller/orders
+PATCH /api/orders/:id/status
+GET /api/nutrition/:productName
+POST /api/assistant/chat
+POST /api/seller/demand-estimates
+GET /api/seller/discount-suggestions
+Document request/response examples and error codes. Enforce ownership and roles on the server.
+10. UI and design direction
+Create an original FreshLink AI brand identity. Do not copy DK Market's logo, text, images or exact layout.
+Use a fresh, clean marketplace style with clear product cards.
+Use a consistent colour palette inspired by fresh produce, with sufficient contrast.
+Make customer shopping actions easy to find.
+Keep seller analytics separate from customer shopping.
+Add clear labels for AI-generated estimates and nutrition sources.
+Use accessible labels for form fields and buttons.
+Use original, licensed or clearly permitted product images; do not hotlink random images.
+11. Development phases for Codex
+Phase 0 --- Inspect repository
+Inspect the current folder and existing files before changing anything.
+Identify existing framework, scripts and dependencies.
+Do not delete or overwrite working code without explaining why.
+Report the proposed folder structure and implementation plan.
+Ask before making destructive changes.
+Phase 1 --- Working marketplace foundation
+Implement: - React frontend and Express backend. - MongoDB connection and .env.example. - Authentication and role-based routes. - Product listing, search, product details and seller product management. - Responsive layout and seed data.
+Run the app and test the main flows before proceeding.
+Phase 2 --- Cart and orders
+Implement: - Cart, checkout demo and order creation. - Stock validation and server-side total calculation. - Customer order history and seller order status updates. - Test insufficient stock, invalid quantities and unauthorized access.
+Phase 3 --- Nutrition
+Implement: - Nutrition source adapter or documented seed dataset. - Nutrition display on product detail pages. - Serving basis, source attribution and missing-data states. - Test that unavailable nutrition data is never invented.
+Phase 4 --- AI chatbot and voice
+Implement: - Backend AI endpoint and safe system instructions. - Catalog lookup tools/functions so product prices and stock come from the database. - Text chat first, then voice input/output with text fallback. - Kannada, English and Hindi language selection where supported. - Test API failure, missing API key, unsupported voice and permission denial.
+Phase 5 --- Seller intelligence
+Implement: - Demand baseline using order history. - Insufficient-data state. - Discount suggestions with reasons and seller approval. - Test that no price changes happen without seller approval.
+Phase 6 --- Quality and handover
+Run frontend and backend tests.
+Fix build errors and console/server errors.
+Check all role permissions.
+Check mobile responsiveness.
+Update README with exact installation and run commands.
+List implemented features, limitations, required API keys and remaining tasks.
+12. Acceptance criteria
+The MVP is ready when: - A customer can register, browse products, add to cart and place a demo order. - A customer can see their own order history and status. - A seller can create and update their own products and manage their orders. - Customers cannot access seller/admin pages. - Sellers cannot edit another seller's products. - Stock cannot become negative through checkout. - Nutrition values display a serving basis and source, or clearly say unavailable. - The chatbot does not invent live prices or stock. - Voice failure has a usable text fallback. - Demand estimates show insufficient data when appropriate. - Discount suggestions never change prices without seller approval. - The project starts using the README instructions.
+13. Instructions for Codex
+Work in the currently opened VS Code project folder.
+Before coding: 1. Inspect the repository and identify what already exists. 2. Summarize the current state. 3. Propose a phased plan and file structure. 4. Identify missing environment variables and external services. 5. Do not assume API keys are available.
+During coding: - Implement only the current phase. - Use simple, maintainable code suitable for a student project. - Explain important files and commands in beginner-friendly language. - Run relevant tests and fix errors before moving on. - Do not create fake success messages or pretend integrations are connected. - Do not expose secrets. - Keep a PROJECT_STATUS.md file updated with completed work, test results, blockers and next steps.
+Start with Phase 0 only. Inspect the repository and report your plan. Do not implement the entire application in one response.
