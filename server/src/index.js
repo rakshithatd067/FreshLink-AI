@@ -428,7 +428,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 24) throw new Error('Set JWT_SECRET to a random string of at least 24 characters.');
     if (!process.env.MONGODB_URI) throw new Error('Set MONGODB_URI before starting the server.');
     await mongoose.connect(process.env.MONGODB_URI);
-    app.listen(port, () => console.log(`FreshLink API listening on http://localhost:${port}`));
+    app.listen(port, '0.0.0.0', () => console.log(`FreshLink API listening on http://0.0.0.0:${port}`));
   } catch (error) {
     console.error(`FreshLink API could not start: ${error.message}`);
     process.exitCode = 1;

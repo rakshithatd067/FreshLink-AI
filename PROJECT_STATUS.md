@@ -664,3 +664,20 @@ Phase 3 was not started; no AI features were added.
 - Git commands (`git rev-parse`, `git status`, and `git branch`) failed with `cannot change to 'C:/Users/User PC'`. The parent repository metadata is outside the writable project root. Its actual worktree root, branch, working-tree/index state, and history could not be inspected.
 - Because the parent repository's Git status/index is inaccessible, I could not verify the exact first-commit candidate set, run `git check-ignore`, or scan the candidate set for secret-containing files. The `.gitignore` assessment above is based on reading its rules, not an index-level Git check.
 - Next action: have the parent repository owner inspect the repository from an authorized shell at `C:\Users\User PC`. Confirm the intended repository root and review its status and candidate files before staging anything. Do not initialize a nested repository unless the parent relationship is intentionally resolved.
+
+## Render backend network binding fix (2026-12-05)
+
+**PASS**
+
+- Updated `server/src/index.js` so the Express listener binds explicitly to `0.0.0.0`.
+- Preserved `process.env.PORT` and the existing fallback port `4000`. MongoDB connection setup, authentication, routes, and business logic were not changed.
+- Backend JavaScript syntax checks: **passed** for all 3 JavaScript files under `server/src`.
+- MongoDB-independent security tests: **passed**, 2 tests, 0 failures (`node --test test/security-offline.test.js`).
+
+**FAIL**
+
+- None in the listener change, syntax checks, or offline tests.
+
+**BLOCKED**
+
+- Database-backed tests and a live Render deployment check were not run. No deployment or push was performed.
